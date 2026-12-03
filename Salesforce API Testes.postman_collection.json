@@ -1,0 +1,362 @@
+{
+  "info": {
+    "_postman_id": "d86b328d-11ca-4f72-8f73-f4eb6d307254",
+    "name": "Salesforce API Testes",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "27562670",
+    "_collection_link": "https://go.postman.co/collection/27562670-d86b328d-11ca-4f72-8f73-f4eb6d307254?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "GET - Query Opportunities (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status é 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Resposta tem a lista de registros\", function () {",
+              "  const corpo = pm.response.json();",
+              "  pm.expect(corpo.records).to.be.an(\"array\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/services/data/v68.0/query/?q=SELECT+Id,Name,StageName+FROM+Opportunity",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "services",
+            "data",
+            "v68.0",
+            "query",
+            ""
+          ],
+          "query": [
+            {
+              "key": "q",
+              "value": "SELECT+Id,Name,StageName+FROM+Opportunity"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Create Account",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Verifico se a conta foi criada",
+              "pm.test(\"Status 201 - conta criada\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "// Verifico o ID e guardo em uma variável",
+              "pm.test(\"Resposta contém o ID da conta\", function () {",
+              "    const corpo = pm.response.json(); // transformo a resposta em JSON",
+              "    pm.expect(corpo.id).to.be.a(\"string\"); // o ID precisa ser um texto",
+              "    pm.collectionVariables.set(\"account_id\", corpo.id); // guardo o ID",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"Name\": \"Empresa Teste QA Postman\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/services/data/v68.0/sobjects/Account",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "services",
+            "data",
+            "v68.0",
+            "sobjects",
+            "Account"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Create Account token invalido (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status é 401\", function () {",
+              "  pm.response.to.have.status(401);",
+              "});",
+              "",
+              "pm.test(\"Erro de autenticação do Salesforce\", function () {",
+              "  const corpo = pm.response.json();",
+              "  pm.expect(corpo[0].errorCode).to.be.oneOf([",
+              "    \"INVALID_SESSION_ID\",",
+              "    \"INVALID_AUTH_HEADER\"",
+              "  ]);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{invalid_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"Name\": \"Empresa Teste QA Postman\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/services/data/v68.0/sobjects/Account",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "services",
+            "data",
+            "v68.0",
+            "sobjects",
+            "Account"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Create Account sem Name (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Verifico se a API recusou o cadastro",
+              "pm.test(\"Status 400 - requisição inválida\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "// Verifico se o erro aponta o campo Name",
+              "pm.test(\"Campo Name obrigatório\", function () {",
+              "    const corpo = pm.response.json();",
+              "    pm.expect(corpo[0].errorCode).to.eql(\"REQUIRED_FIELD_MISSING\");",
+              "    pm.expect(corpo[0].fields).to.include(\"Name\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"Industry\": \"Technology\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/services/data/v68.0/sobjects/Account",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "services",
+            "data",
+            "v68.0",
+            "sobjects",
+            "Account"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "PATCH - Update Account",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 204 - conta atualizada\", function () {",
+              "  pm.response.to.have.status(204);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"Name\": \"Empresa Teste QA Postman Atualizada\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/services/data/v68.0/sobjects/Account/{{account_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "services",
+            "data",
+            "v68.0",
+            "sobjects",
+            "Account",
+            "{{account_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "DELETE - Delete Account",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Verifico se a conta foi excluída",
+              "pm.test(\"Status 204 - conta excluída\", function () {",
+              "    pm.response.to.have.status(204);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/services/data/v68.0/sobjects/Account/{{account_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "services",
+            "data",
+            "v68.0",
+            "sobjects",
+            "Account",
+            "{{account_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET - Confirm Delete (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Verifico se estou usando o método certo",
+              "pm.test(\"Método é GET\", function () {",
+              "    pm.expect(pm.request.method).to.eql(\"GET\");",
+              "});",
+              "",
+              "// Verifico se a conta não existe mais",
+              "pm.test(\"Status 404 - conta não encontrada\", function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "",
+              "// Verifico o código de erro",
+              "pm.test(\"Erro NOT_FOUND\", function () {",
+              "    const corpo = pm.response.json();",
+              "    pm.expect(corpo[0].errorCode).to.eql(\"NOT_FOUND\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/services/data/v68.0/sobjects/Account/{{account_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "services",
+            "data",
+            "v68.0",
+            "sobjects",
+            "Account",
+            "{{account_id}}"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{access_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "account_id",
+      "value": ""
+    }
+  ]
+}
